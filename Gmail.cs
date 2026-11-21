@@ -145,7 +145,7 @@ namespace Cliver
         public class Attachment
         {
             public string Id;
-            public string FileName;
+            public string File;
             public string MimeType;
             public bool Inline;
         }
@@ -222,7 +222,7 @@ namespace Cliver
                 MessagePartHeader mph = mp.Headers?.FirstOrDefault(a => a.Name == "Content-Disposition");
                 //!!!It seems to be impossible to recognize if attachment is only inline and should not be considered as such. Sometimes attachement is both pdf and inline (server mistake?)
                 //if (mph?.Value == null || !Regex.IsMatch(mph.Value, "inline", RegexOptions.IgnoreCase))
-                @as.Add(new Attachment { Id = mp.Body.AttachmentId, FileName = mp.Filename, MimeType = mp.MimeType, Inline = mph != null && Regex.IsMatch(mph.Value, "inline", RegexOptions.IgnoreCase) });
+                @as.Add(new Attachment { Id = mp.Body.AttachmentId, File = mp.Filename, MimeType = mp.MimeType, Inline = mph != null && Regex.IsMatch(mph.Value, "inline", RegexOptions.IgnoreCase) });
                 //else if (Regex.IsMatch(mp.Filename, @"\.pdf$", RegexOptions.IgnoreCase))
                 //    throw new Exception("A pdf attachment is not recognized: " + mp.Filename);//!sometimes attachement is both pdf and inline!
             }
@@ -293,13 +293,59 @@ namespace Cliver
         /// <returns></returns>
         public Google.Apis.Gmail.v1.Data.Message Send(Message message)
         {
-            string rm = $"To: {message.To}";
+            var sb = new System.Text.StringBuilder();
+            sb.Append($"To: {message.To}\r\n");
             if (!string.IsNullOrEmpty(message.From))
-                rm += $"\r\nFrom: {message.From}";
-            rm += $"\r\nSubject: {message.Subject}\r\nContent-Type: text/html;charset=utf-8\r\n\r\n{message.Body}";
+                sb.Append($"From: {message.From}\r\n");
+            sb.Append($"Subject: {message.Subject}\r\n");
+
+            if (message.Attachments?.Count > 0)
+            {
+                // Generate a unique boundary string that won't appear in the content
+                string boundary = "----=_NextPart_" + Guid.NewGuid().ToString("N");
+
+                // 1. Main Email Headers (MIME strictly requires \r\n line endings)
+                sb.Append("MIME-Version: 1.0\r\n");
+                sb.Append($"Content-Type: multipart/mixed; boundary=\"{boundary}\"\r\n");
+                sb.Append("\r\n"); // Blank line separates headers from body
+
+                // 2. Text Body Part
+                sb.Append($"--{boundary}\r\n");
+                sb.Append("Content-Type: text/html; charset=\"utf-8\"\r\n");
+                //sb.Append("Content-Transfer-Encoding: 7bit\r\n");
+                sb.Append("\r\n");
+                sb.Append(message.Body + "\r\n");
+                sb.Append("\r\n");
+
+                // 3. Attachment Part
+                foreach (var a in message.Attachments)
+                {
+                    string fileName = PathRoutines.GetFileName(a.File);
+                    byte[] fileBytes = File.ReadAllBytes(a.File);
+
+                    // Base64FormatOptions.InsertLineBreaks automatically wraps lines at 76 chars per RFC 2045
+                    string base64Content = Convert.ToBase64String(fileBytes, Base64FormattingOptions.InsertLineBreaks);
+
+                    sb.Append($"--{boundary}\r\n");
+                    sb.Append($"Content-Type: {a.MimeType}; name=\"{fileName}\"\r\n");
+                    sb.Append("Content-Transfer-Encoding: base64\r\n");
+                    sb.Append($"Content-Disposition: attachment; filename=\"{fileName}\"\r\n");
+                    sb.Append("\r\n"); // Blank line separates attachment headers from Base64 data
+                    sb.Append(base64Content + "\r\n");
+                    sb.Append("\r\n");
+                }
+
+                // 4. Closing Boundary (note the trailing --)
+                sb.Append($"--{boundary}--\r\n");
+            }
+            else
+            {
+                sb.Append($"Content-Type: text/html;charset=utf-8\r\n\r\n{message.Body}");
+            }
+
             if (string.IsNullOrEmpty(message.UserId))
                 message.UserId = SearchFilter.OwnerMe;
-            return send(Base64UrlEncode(rm), message.UserId);
+            return send(Base64UrlEncode(sb.ToString()), message.UserId);
         }
 
         static public string Base64UrlEncode(string input)

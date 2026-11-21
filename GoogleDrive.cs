@@ -35,7 +35,21 @@ namespace Cliver
         //{
         //}
 
-        public const string FolderMimeType = "application/vnd.google-apps.folder";
+        public static class MimeType
+        {
+            public const string Folder = "application/vnd.google-apps.folder";
+            public const string App = "application/octet-stream";
+            public const string Xlsx = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+            public const string Xlsm = "application/vnd.ms-excel.sheet.macroEnabled.12";
+            public const string Xls = "application/vnd.ms-excel";
+            public const string Csv = "text/csv";
+
+            //public static string GetMimeType(string fileExtension)
+            //{
+
+            //}
+        }
+
 
         public const string RootFolderId = "root";
 
@@ -77,9 +91,9 @@ namespace Cliver
                     qConditions.Add("'" + GetObjectId(ParentLinkOrId) + "' in parents");
 
                 if (IsFolder == true)
-                    qConditions.Add("mimeType='" + FolderMimeType + "'");
+                    qConditions.Add("mimeType='" + MimeType.Folder + "'");
                 else if (IsFolder == false)
-                    qConditions.Add("mimeType!='" + FolderMimeType + "'");
+                    qConditions.Add("mimeType!='" + MimeType.Folder + "'");
 
                 if (ModifiedTimeMin != null)
                     qConditions.Add("modifiedTime>'" + ModifiedTimeMin?.ToString("yyyy-MM-ddTHH:mm:ss") + "'");

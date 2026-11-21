@@ -25,7 +25,7 @@ namespace Cliver
         {
             if (file.MimeType == null)
                 throw new Exception(nameof(file.MimeType) + " is not set.");
-            return file.MimeType == GoogleDrive.FolderMimeType;
+            return file.MimeType == GoogleDrive.MimeType.Folder;
         }
 
         //static public bool IsLocked(this Google.Apis.Drive.v3.Data.File file) !!!dangerous because:
