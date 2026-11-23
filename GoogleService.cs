@@ -92,7 +92,7 @@ namespace Cliver
                         if (GoogleSettings.GoogleAccount != googleAccount)
                         {
                             GoogleSettings.GoogleAccount = googleAccount;
-                            GoogleSettings.Save();
+                            GoogleSettings.__Save();
                         }
                     }
                     else

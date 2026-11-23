@@ -58,7 +58,7 @@ namespace Cliver
         /// (!)When overriding, first invoke the base method.
         /// </summary>
         /// <exception cref="Exception"></exception>
-        protected override void Loaded()
+        protected override void __Loaded()
         {
             if (GoogleCache == null)
             {
@@ -75,7 +75,7 @@ namespace Cliver
                     if (GoogleCache is GoogleCacheType)//if Endec was set recently
                     {
                         googleCache = (GoogleCacheType)GoogleCache;
-                        Save();
+                        __Save();
                     }
                     else
                         throw new Exception("GoogleCache is an unexpected type: " + GoogleCache.GetType());
@@ -93,7 +93,7 @@ namespace Cliver
         /// <summary>
         /// (!)When overriding, first invoke the base method.
         /// </summary>
-        protected override void Saving()
+        protected override void __Saving()
         {
             if (Endec != null)
                 GoogleCache = Endec.Encrypt(googleCache);
@@ -121,7 +121,7 @@ namespace Cliver
             Task t = new Task(() =>
             {
                 googleCache.Clear();
-                Save();
+                __Save();
             });
             t.Start();
             return t;
@@ -138,7 +138,7 @@ namespace Cliver
             Task t = new Task(() =>
             {
                 googleCache.Remove(key);
-                Save();
+                __Save();
             });
             t.Start();
             return t;
@@ -174,7 +174,7 @@ namespace Cliver
             Task t = new Task(() =>
             {
                 googleCache[key] = value;
-                Save();
+                __Save();
             });
             t.Start();
             return t;
@@ -191,7 +191,7 @@ namespace Cliver
         {
             S s = ((S)this).CreateClone(jsonSerializerSettings);
             s.Endec = Endec;
-            s.Loaded();
+            s.__Loaded();
             return s;
         }
 

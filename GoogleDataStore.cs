@@ -41,7 +41,7 @@ namespace Cliver
             Task t = new Task(() =>
             {
                 keys2value.Clear();
-                Settings.Save();
+                Settings.__Save();
             });
             t.Start();
             return t;
@@ -52,7 +52,7 @@ namespace Cliver
             Task t = new Task(() =>
             {
                 keys2value.Remove(key);
-                Settings.Save();
+                Settings.__Save();
             });
             t.Start();
             return t;
@@ -75,7 +75,7 @@ namespace Cliver
             Task t = new Task(() =>
             {
                 keys2value[key] = value;
-                Settings.Save();
+                Settings.__Save();
             });
             t.Start();
             return t;

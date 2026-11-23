@@ -45,7 +45,7 @@ namespace Cliver
                 RetriableHttpCodes.AddRange(additionalRetriableHttpCodes);
             if (logMessage != null)
                 Log.Inform(logMessage);
-            T o = SleepRoutines.WaitForObject(
+            T o = WaitRoutines.WaitForObject(
                 () =>
                 {
                     try
