@@ -189,7 +189,7 @@ namespace Cliver
         /// <returns></returns>
         virtual public S Clone<S>(JsonSerializerSettings jsonSerializerSettings = null) where S : GoogleSettings, new()
         {
-            S s = ((S)this).CreateClone(jsonSerializerSettings);
+            S s = ((S)this).__CreateClone(jsonSerializerSettings);
             s.Endec = Endec;
             s.__Loaded();
             return s;
