@@ -58,7 +58,7 @@ namespace Cliver
         /// (!)When overriding, first invoke the base method.
         /// </summary>
         /// <exception cref="Exception"></exception>
-        protected override void __Loaded()
+        protected override void __Created()
         {
             if (GoogleCache == null)
             {
@@ -191,7 +191,7 @@ namespace Cliver
         {
             S s = ((S)this).__CreateClone(jsonSerializerSettings);
             s.Endec = Endec;
-            s.__Loaded();
+            s.__Created();
             return s;
         }
 
