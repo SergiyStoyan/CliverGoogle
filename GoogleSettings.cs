@@ -93,12 +93,13 @@ namespace Cliver
         /// <summary>
         /// (!)When overriding, first invoke the base method.
         /// </summary>
-        protected override void __Saving()
+        protected override bool __Saving()
         {
             if (Endec != null)
                 GoogleCache = Endec.Encrypt(googleCache);
             else
                 GoogleCache = googleCache;
+            return true;
         }
 
         public void ClearGoogleAccount()
